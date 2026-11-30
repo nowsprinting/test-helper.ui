@@ -422,8 +422,11 @@ namespace TestHelper.UI.Visualizers
             {
                 sut.ShowPointerOperationEffect(_referenceObjects[0]);
 
-                var sprite = GameObject.Find("Ripple").GetComponent<Image>().sprite;
-                AssertSpriteCreatedFromEmbeddedData(sprite, name);
+                var ripple = GameObject.Find("Ripple");
+                AssertSpriteCreatedFromEmbeddedData(ripple.GetComponent<Image>().sprite, name);
+
+                // Dispose leaves the GameObject of the overlay canvas, and a leftover ripple breaks the test that counts ripples.
+                UnityEngine.Object.Destroy(ripple.transform.parent.gameObject);
             }
         }
 
@@ -495,8 +498,8 @@ namespace TestHelper.UI.Visualizers
             sut.ShowNotInteractableIndicator(_referenceObjects[0]);
             sut.ShowIgnoredIndicator(_referenceObjects[0]);
             sut.ShowPointerOperationEffect(_referenceObjects[0]);
-            var sprites = ObjectExtensions.FindObjectsByType<FadeOutBehaviour>()
-                .Select(x => x.GetComponent<Image>().sprite).ToArray();
+            var indicators = ObjectExtensions.FindObjectsByType<FadeOutBehaviour>();
+            var sprites = indicators.Select(x => x.GetComponent<Image>().sprite).ToArray();
             var textures = sprites.Select(x => x.texture).ToArray();
             Assume.That(sprites, Has.Length.EqualTo(4));
 
@@ -505,6 +508,9 @@ namespace TestHelper.UI.Visualizers
 
             Assert.That(sprites, Has.All.Matches<Sprite>(x => x == null), "sprites");
             Assert.That(textures, Has.All.Matches<Texture2D>(x => x == null), "textures");
+
+            // Dispose leaves the GameObject of the overlay canvas, and a leftover ripple breaks the test that counts ripples.
+            UnityEngine.Object.Destroy(indicators[0].transform.parent.gameObject);
         }
     }
 }
