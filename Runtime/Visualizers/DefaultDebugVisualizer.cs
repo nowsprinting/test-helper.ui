@@ -347,6 +347,7 @@ namespace TestHelper.UI.Visualizers
             sprite = EmbeddedPictograms.CreateSprite(pictPath);
             if (sprite != null)
             {
+                // Why not keep only the sprite and read its texture in Dispose? A sprite that something else destroyed in the meantime gives no texture.
                 _embeddedPictObjects.Add(sprite);
                 _embeddedPictObjects.Add(sprite.texture);
             }

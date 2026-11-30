@@ -4,14 +4,15 @@
 using System;
 using System.IO;
 using NUnit.Framework;
+using TestHelper.UI.Visualizers;
 using UnityEditor.PackageManager;
 
-namespace TestHelper.UI.Visualizers
+namespace TestHelper.UI.Editor.Visualizers
 {
     [TestFixture]
     public class EmbeddedPictogramsTest
     {
-        private static TestCaseData[] s_pictograms =
+        private static readonly TestCaseData[] s_pictograms =
         {
             new TestCaseData("eye.png", EmbeddedPictograms.Eye).SetName("{m}(eye.png)"),
             new TestCaseData("eye_slash.png", EmbeddedPictograms.EyeSlash).SetName("{m}(eye_slash.png)"),
