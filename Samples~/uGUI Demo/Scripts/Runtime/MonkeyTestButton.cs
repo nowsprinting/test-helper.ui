@@ -44,13 +44,14 @@ namespace TestHelper.UI.Samples.UguiDemo
 
         private async UniTask RunMonkeyTestsAsync()
         {
+            var visualizer = DebugVisualizer ? new DefaultDebugVisualizer() : null;
             var config = new MonkeyConfig()
             {
                 Lifetime = TimeSpan.FromSeconds(LifetimeSeconds),
                 DelayMillis = DelayMillis,
                 BufferLengthForDetectLooping = BufferLengthForDetectLooping,
                 Verbose = VerboseLogger,
-                Visualizer = DebugVisualizer ? new DefaultDebugVisualizer() : null,
+                Visualizer = visualizer,
                 Screenshots = new ScreenshotOptions()
                 {
                     FilenameStrategy = new CounterBasedStrategy("UguiDemo"),
@@ -73,6 +74,8 @@ namespace TestHelper.UI.Samples.UguiDemo
             }
             finally
             {
+                visualizer?.Dispose();
+
                 if (_buttonText)
                 {
                     _buttonText.text = _originalButtonText;

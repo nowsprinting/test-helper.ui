@@ -18,12 +18,12 @@ namespace TestHelper.UI.Visualizers
     [SuppressMessage("ReSharper", "MemberCanBePrivate.Global")]
     public sealed class DefaultDebugVisualizer : IVisualizer, IDisposable
     {
-        private const string ResourcesBasePath = "com.nowsprinting.test-helper.ui";
-
         /// <summary>
-        /// Image file path of the "not reachable" state in the Resources folder.
+        /// Path of the pictogram of the "not reachable" state.
+        /// A built-in path, which is <c>com.nowsprinting.test-helper.ui/</c> followed by <c>eye</c>, <c>eye_slash</c>, <c>hand_slash</c>, <c>lock</c>, or <c>ripple</c>, resolves to a pictogram embedded in this assembly.
+        /// Any other path is loaded as a sprite from a <c>Resources</c> folder.
         /// </summary>
-        public string NotReachablePictPath { private get; set; } = $"{ResourcesBasePath}/eye_slash";
+        public string NotReachablePictPath { private get; set; } = $"{EmbeddedPictograms.BasePath}/eye_slash";
 
         /// <summary>
         /// Image color of the "not reachable" state.
@@ -36,9 +36,10 @@ namespace TestHelper.UI.Visualizers
         public Color NotReachableBlockerColor { private get; set; } = new Color(1f, 1f, 1f);
 
         /// <summary>
-        /// Image file path of the "not interactable" state in the Resources folder.
+        /// Path of the pictogram of the "not interactable" state.
+        /// It is resolved in the same way as <see cref="NotReachablePictPath"/>.
         /// </summary>
-        public string NotInteractablePictPath { private get; set; } = $"{ResourcesBasePath}/hand_slash";
+        public string NotInteractablePictPath { private get; set; } = $"{EmbeddedPictograms.BasePath}/hand_slash";
 
         /// <summary>
         /// Image color of the "not interactable" state.
@@ -46,9 +47,10 @@ namespace TestHelper.UI.Visualizers
         public Color NotInteractablePictColor { private get; set; } = new Color(1f, 0f, 0f);
 
         /// <summary>
-        /// Image file path of the "ignored" state in the Resources folder.
+        /// Path of the pictogram of the "ignored" state.
+        /// It is resolved in the same way as <see cref="NotReachablePictPath"/>.
         /// </summary>
-        public string IgnoredPictPath { private get; set; } = $"{ResourcesBasePath}/lock";
+        public string IgnoredPictPath { private get; set; } = $"{EmbeddedPictograms.BasePath}/lock";
 
         /// <summary>
         /// Image color of the "ignored" state.
@@ -56,9 +58,10 @@ namespace TestHelper.UI.Visualizers
         public Color IgnoredPictColor { private get; set; } = new Color(1f, 0.68f, 0f);
 
         /// <summary>
-        /// Image file path of the pointer operation in the Resources folder.
+        /// Path of the pictogram of the pointer operation.
+        /// It is resolved in the same way as <see cref="NotReachablePictPath"/>.
         /// </summary>
-        public string RipplePictPath { private get; set; } = $"{ResourcesBasePath}/ripple";
+        public string RipplePictPath { private get; set; } = $"{EmbeddedPictograms.BasePath}/ripple";
 
         /// <summary>
         /// Image color of the pointer operation.
@@ -102,6 +105,7 @@ namespace TestHelper.UI.Visualizers
         public Func<GameObject, Vector2> GetScreenPoint { get; set; } = DefaultScreenPointStrategy.GetScreenPoint;
 
         private readonly Dictionary<string, Sprite> _pics = new Dictionary<string, Sprite>();
+        private readonly List<Object> _embeddedPictObjects = new List<Object>();
         private readonly Stack<GameObject> _blockerIndicatorPool = new Stack<GameObject>();
         private readonly Stack<GameObject> _indicatorPool = new Stack<GameObject>();
         private readonly Stack<GameObject> _ripplePool = new Stack<GameObject>();
@@ -115,6 +119,14 @@ namespace TestHelper.UI.Visualizers
             {
                 Object.Destroy(_overlayCanvas);
             }
+
+            // Why not destroy every sprite in _pics? A sprite loaded from a Resources folder is an asset shared with the rest of the game.
+            foreach (var embeddedPictObject in _embeddedPictObjects)
+            {
+                Object.Destroy(embeddedPictObject);
+            }
+
+            _embeddedPictObjects.Clear();
 
             _isDisposed = true;
         }
@@ -332,10 +344,20 @@ namespace TestHelper.UI.Visualizers
                 return sprite;
             }
 
-            sprite = Resources.Load<Sprite>(pictPath);
-            if (sprite == null)
+            sprite = EmbeddedPictograms.CreateSprite(pictPath);
+            if (sprite != null)
             {
-                throw new InvalidOperationException($"Sprite not found at path: {pictPath}");
+                // Why not keep only the sprite and read its texture in Dispose? A sprite that something else destroyed in the meantime gives no texture.
+                _embeddedPictObjects.Add(sprite);
+                _embeddedPictObjects.Add(sprite.texture);
+            }
+            else
+            {
+                sprite = Resources.Load<Sprite>(pictPath);
+                if (sprite == null)
+                {
+                    throw new InvalidOperationException($"Sprite not found at path: {pictPath}");
+                }
             }
 
             _pics[pictPath] = sprite;

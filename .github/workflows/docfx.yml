@@ -53,6 +53,7 @@ jobs:
         run: |
           rm -f .github/*.md
           rm -f Documentation~/*.md
+          rm -rf Resources~
           rm -rf Samples~
           rm -rf Tests
 

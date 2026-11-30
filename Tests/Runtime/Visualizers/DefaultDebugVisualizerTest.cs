@@ -3,15 +3,19 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using NUnit.Framework;
 using TestHelper.Attributes;
+using TestHelper.Constraints;
 using TestHelper.RuntimeInternals;
 using TestHelper.UI.Extensions;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using Is = TestHelper.Constraints.Is;
 
 namespace TestHelper.UI.Visualizers
 {
@@ -20,6 +24,9 @@ namespace TestHelper.UI.Visualizers
     {
         private const string TestScenePath = "../../Scenes/Canvas.unity";
         private const float TestTimeScale = 5.0f; // Speed up time to shorten the test duration
+        private const string BuiltInBasePath = "com.nowsprinting.test-helper.ui";
+        private const string NotExistPath = "TestHelper.UI.Tests/not_exist";
+        private static readonly string[] s_builtInPictNames = { "eye", "eye_slash", "hand_slash", "lock", "ripple" };
         private readonly List<GameObject> _referenceObjects = new List<GameObject>();
         private DefaultDebugVisualizer _sut;
 
@@ -332,6 +339,169 @@ namespace TestHelper.UI.Visualizers
 
             await UniTask.Delay(TimeSpan.FromSeconds(_sut.IndicatorLifetime * 0.5f)); // wait for end of life
 #pragma warning restore UTF4004
+        }
+
+        private static void AssertSpriteCreatedFromEmbeddedData(Sprite sprite, string expectedName)
+        {
+            Assert.That(sprite.name, Is.EqualTo(expectedName), "name");
+            Assert.That(sprite.rect.size, Is.EqualTo(new Vector2(64, 64)), "size");
+            Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Bilinear), "filter mode");
+            Assert.That(sprite.texture.wrapMode, Is.EqualTo(TextureWrapMode.Clamp), "wrap mode");
+            Assert.That(sprite.texture.mipmapCount, Is.EqualTo(1), "mipmap count");
+            Assert.That(sprite.pixelsPerUnit, Is.EqualTo(100f), "pixels per unit");
+            Assert.That(sprite.pivot, Is.EqualTo(new Vector2(32, 32)), "pivot");
+        }
+
+        [TestCaseSource(nameof(s_builtInPictNames))]
+        [LoadScene(TestScenePath)]
+        [TimeScale(TestTimeScale)]
+        [Category("Acceptance")]
+        public void ShowNotReachableIndicator_BuiltInPath_ShowsSpriteCreatedFromEmbeddedData(string name)
+        {
+            using (var sut = new DefaultDebugVisualizer())
+            {
+                sut.NotReachablePictPath = $"{BuiltInBasePath}/{name}";
+                sut.ShowNotReachableIndicator(Vector2.zero);
+
+                var sprite = GameObject.Find("Indicator").GetComponent<Image>().sprite;
+                AssertSpriteCreatedFromEmbeddedData(sprite, name);
+            }
+        }
+
+        [TestCaseSource(nameof(s_builtInPictNames))]
+        [LoadScene(TestScenePath)]
+        [TimeScale(TestTimeScale)]
+        [Category("Acceptance")]
+        public void ShowNotInteractableIndicator_BuiltInPath_ShowsSpriteCreatedFromEmbeddedData(string name)
+        {
+            using (var sut = new DefaultDebugVisualizer())
+            {
+                sut.NotInteractablePictPath = $"{BuiltInBasePath}/{name}";
+                sut.ShowNotInteractableIndicator(_referenceObjects[0]);
+
+                var sprite = GameObject.Find("Indicator").GetComponent<Image>().sprite;
+                AssertSpriteCreatedFromEmbeddedData(sprite, name);
+            }
+        }
+
+        [TestCaseSource(nameof(s_builtInPictNames))]
+        [LoadScene(TestScenePath)]
+        [TimeScale(TestTimeScale)]
+        [Category("Acceptance")]
+        public void ShowIgnoredIndicator_BuiltInPath_ShowsSpriteCreatedFromEmbeddedData(string name)
+        {
+            using (var sut = new DefaultDebugVisualizer())
+            {
+                sut.IgnoredPictPath = $"{BuiltInBasePath}/{name}";
+                sut.ShowIgnoredIndicator(_referenceObjects[0]);
+
+                var sprite = GameObject.Find("Indicator").GetComponent<Image>().sprite;
+                AssertSpriteCreatedFromEmbeddedData(sprite, name);
+            }
+        }
+
+        [TestCaseSource(nameof(s_builtInPictNames))]
+        [LoadScene(TestScenePath)]
+        [TimeScale(TestTimeScale)]
+        [Category("Acceptance")]
+        public void ShowPointerOperationEffect_BuiltInPath_ShowsSpriteCreatedFromEmbeddedData(string name)
+        {
+            using (var sut = new DefaultDebugVisualizer())
+            {
+                sut.RipplePictPath = $"{BuiltInBasePath}/{name}";
+                sut.RippleCount = 1; // a ripple scheduled after Dispose throws
+                sut.ShowPointerOperationEffect(_referenceObjects[0]);
+
+                var ripple = GameObject.Find("Ripple");
+                AssertSpriteCreatedFromEmbeddedData(ripple.GetComponent<Image>().sprite, name);
+
+                // Dispose leaves the GameObject of the overlay canvas, and a leftover ripple breaks the test that counts ripples.
+                UnityEngine.Object.Destroy(ripple.transform.parent.gameObject);
+            }
+        }
+
+        [TestCase("eye")]
+        [TestCase("eye_slash")]
+        [TestCase("hand_slash")]
+        [TestCase("lock")]
+        [LoadScene(TestScenePath)]
+        [TimeScale(TestTimeScale)]
+        public void ShowNotReachableIndicator_BuiltInPath_ShowsSpriteKeepingTransparencyOfPng(string name)
+        {
+            using (var sut = new DefaultDebugVisualizer())
+            {
+                sut.NotReachablePictPath = $"{BuiltInBasePath}/{name}";
+                sut.ShowNotReachableIndicator(Vector2.zero);
+
+                var sprite = GameObject.Find("Indicator").GetComponent<Image>().sprite;
+                Assert.That(sprite.texture.GetPixel(0, 0).a, Is.EqualTo(0f)); // fully transparent in the PNG file
+            }
+        }
+
+        [Test]
+        [LoadScene(TestScenePath)]
+        [TimeScale(TestTimeScale)]
+        public void ShowNotReachableIndicator_OtherPathWithoutSpriteInResources_LogsWarning()
+        {
+            using (var sut = new DefaultDebugVisualizer { NotReachablePictPath = NotExistPath })
+            {
+                sut.ShowNotReachableIndicator(Vector2.zero);
+            }
+
+            LogAssert.Expect(LogType.Warning, new Regex("InvalidOperationException"));
+        }
+
+        [Test]
+        [LoadScene(TestScenePath)]
+        [TimeScale(TestTimeScale)]
+        public void ShowNotInteractableIndicator_OtherPathWithoutSpriteInResources_LogsWarning()
+        {
+            using (var sut = new DefaultDebugVisualizer { NotInteractablePictPath = NotExistPath })
+            {
+                sut.ShowNotInteractableIndicator(_referenceObjects[0]);
+            }
+
+            LogAssert.Expect(LogType.Warning, new Regex("InvalidOperationException"));
+        }
+
+        [Test]
+        [LoadScene(TestScenePath)]
+        [TimeScale(TestTimeScale)]
+        public void ShowIgnoredIndicator_OtherPathWithoutSpriteInResources_LogsWarning()
+        {
+            using (var sut = new DefaultDebugVisualizer { IgnoredPictPath = NotExistPath })
+            {
+                sut.ShowIgnoredIndicator(_referenceObjects[0]);
+            }
+
+            LogAssert.Expect(LogType.Warning, new Regex("InvalidOperationException"));
+        }
+
+        [Test]
+        [LoadScene(TestScenePath)]
+        [TimeScale(TestTimeScale)]
+        [Category("Acceptance")]
+        public async Task Dispose_SpritesCreatedFromEmbeddedData_DestroysSpritesAndTextures()
+        {
+            // RippleCount is 1 because a ripple scheduled after Dispose throws.
+            var sut = new DefaultDebugVisualizer { RippleCount = 1 };
+            sut.ShowNotReachableIndicator(Vector2.zero);
+            sut.ShowNotInteractableIndicator(_referenceObjects[0]);
+            sut.ShowIgnoredIndicator(_referenceObjects[0]);
+            sut.ShowPointerOperationEffect(_referenceObjects[0]);
+            var indicators = ObjectExtensions.FindObjectsByType<FadeOutBehaviour>();
+            var sprites = indicators.Select(x => x.GetComponent<Image>().sprite).ToArray();
+            var textures = sprites.Select(x => x.texture).ToArray();
+            Assume.That(sprites, Has.Length.EqualTo(4));
+
+            sut.Dispose();
+            await UniTask.NextFrame(); // Object.Destroy takes effect at the end of the frame
+
+            Assert.That(sprites, Has.All.Destroyed(), "sprites");
+            Assert.That(textures, Has.All.Destroyed(), "textures");
+
+            // Dispose leaves the GameObject of the overlay canvas, and a leftover ripple breaks the test that counts ripples.
+            UnityEngine.Object.Destroy(indicators[0].transform.parent.gameObject);
         }
     }
 }
