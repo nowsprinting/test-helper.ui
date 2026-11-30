@@ -1,0 +1,35 @@
+// Copyright (c) 2023-2026 Koji Hasegawa.
+// This software is released under the MIT License.
+
+using System;
+using System.IO;
+using NUnit.Framework;
+using UnityEditor.PackageManager;
+
+namespace TestHelper.UI.Visualizers
+{
+    [TestFixture]
+    public class EmbeddedPictogramsTest
+    {
+        private static TestCaseData[] s_pictograms =
+        {
+            new TestCaseData("eye.png", EmbeddedPictograms.Eye).SetName("{m}(eye.png)"),
+            new TestCaseData("eye_slash.png", EmbeddedPictograms.EyeSlash).SetName("{m}(eye_slash.png)"),
+            new TestCaseData("hand_slash.png", EmbeddedPictograms.HandSlash).SetName("{m}(hand_slash.png)"),
+            new TestCaseData("lock.png", EmbeddedPictograms.Lock).SetName("{m}(lock.png)"),
+            new TestCaseData("ripple.png", EmbeddedPictograms.Ripple).SetName("{m}(ripple.png)"),
+        };
+
+        [TestCaseSource(nameof(s_pictograms))]
+        public void EmbeddedPictogramConstant_IsBase64OfPngFile(string fileName, string actual)
+        {
+            var packagePath = PackageInfo.FindForAssembly(typeof(EmbeddedPictograms).Assembly).resolvedPath;
+            var directory = Path.Combine(packagePath, "Resources~");
+            // The published package includes Tests/ but not Resources~/, so an installed package has no PNG files to compare with.
+            Assume.That(directory, Does.Exist);
+
+            var expected = Convert.ToBase64String(File.ReadAllBytes(Path.Combine(directory, fileName)));
+            Assert.That(actual, Is.EqualTo(expected));
+        }
+    }
+}
