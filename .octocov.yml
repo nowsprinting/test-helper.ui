@@ -10,12 +10,12 @@ codeToTestRatio:
     - '!**/Tests/**'
     - '!UnityProject~/Library/**'
     - '!Library/**'
-    - '!TestHelper.UI.Analyzers~/**'
+    - '!**/*Analyzers/**'
+    - '!**/*Analyzers.Tests/**'
   test:
     - '**/Tests/**/*.cs'
     - '!UnityProject~/Library/**'
     - '!Library/**'
-    - '!TestHelper.UI.Analyzers~/**'
 
 testExecutionTime:
   if: true
