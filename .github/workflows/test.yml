@@ -86,7 +86,7 @@ jobs:
           path: ${{ env.PACKAGE_PATH }}
 
       - name: Restore cache
-        uses: actions/cache@v4.2.3
+        uses: actions/cache@v6.1.0
         with:
           path: ${{ env.CREATED_PROJECT_PATH }}/Library
           key: Library-${{ runner.os }}-${{ matrix.unityVersion }}-${{ hashFiles(format('{0}/package.json', env.PACKAGE_PATH)) }}
