@@ -29,7 +29,7 @@ workflows:
         - 'actions/cache@v4.2.3'
         - 'actions/checkout@v6.0.3'
         - 'actions/upload-artifact@v7.0.1'
-        - 'game-ci/unity-test-runner@v5.0.0-beta.1'
+        - 'game-ci/unity-test-runner@v4.4.1'
         - 'k1low/octocov-action@v1.5.2'
         - 'nowsprinting/create-unity-project-action@v4.1.1'
 dependencies:
@@ -100,9 +100,9 @@ dependencies:
         commit: 'sha1-a2e35e2c0b652031facd143db6f0a438b49de38a'
         owner_id: 3535376
         repo_id: 339063961
-    'game-ci/unity-test-runner@v5.0.0-beta.1':
-        ref: 'v5.0.0-beta.1'
-        commit: 'sha1-f7d28f891263d875d47ef34370e9e8dd6087e1ef'
+    'game-ci/unity-test-runner@v4.4.1':
+        ref: 'v4.4.1'
+        commit: 'sha1-bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a'
         owner_id: 66185740
         repo_id: 225025427
     'k1low/gh-setup@5fb38d34ea857e5a942b6fe10f1723e55055f6c0':

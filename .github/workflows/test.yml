@@ -44,10 +44,9 @@ jobs:
       matrix:
         unityVersion: # Available versions see: https://game.ci/docs/docker/versions
           - 2019.4.41f2
-          - 2022.3.62f3 # Non-Enterprise LTS
-          - 6000.0.82f1
-          - 6000.3.23f1
-          - &latest_unity_version 6000.6.0f1
+          - 6000.0.85f2 # Non-Enterprise LTS
+          - 6000.3.30f1
+          - &latest_unity_version 6000.7.0f1
         testMode:
           - All # run tests in editor
         inputHandler:
@@ -59,7 +58,7 @@ jobs:
           - unityVersion: 2022.3.62f3 # inputsystem package is not pre-installed
             inputHandler: '0' # legacy only
             testMode: PlayMode
-          - unityVersion: 6000.0.63f1 # "Error building Player because scripts are compiling" in 6000.0.64f1 and 6000.3.1f1
+          - unityVersion: *latest_unity_version
             inputHandler: '2'
             testMode: Standalone  # run tests on player
 
@@ -69,8 +68,7 @@ jobs:
         with:
           project-path: .
           active-input-handler: ${{ matrix.inputHandler }}
-          scripting-backend: 1        # IL2CPP
-          il2cpp-code-generation: 1   # Optimize for code size and build time
+          scripting-backend: 0        # Mono
           managed-stripping-level: 3  # High
 
       - name: Get package checkout path
@@ -142,13 +140,13 @@ jobs:
         run: echo "secret_key=UNITY_LICENSE_$(echo ${{ matrix.unityVersion }} | cut -c 1-4)" >> "$GITHUB_ENV"
 
       - name: Run tests
-        uses: game-ci/unity-test-runner@v5.0.0-beta.1
+        uses: game-ci/unity-test-runner@v4.4.1
         with:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           unityVersion: ${{ matrix.unityVersion }}  # Default is `auto`
           checkName: test (${{ matrix.unityVersion }}, ${{ matrix.testMode }}, ${{ matrix.inputHandler }})
           projectPath: ${{ env.CREATED_PROJECT_PATH }}
-          customParameters: -retry 5 -testCategory "!IgnoreCI" -testHelperScreenshotDirectory /github/workspace/artifacts/Screenshots -perfTestResults /github/workspace/artifacts/PerformanceTestResults.json
+          customParameters: -retry 2 -testCategory "!IgnoreCI" -testHelperScreenshotDirectory /github/workspace/artifacts/Screenshots -perfTestResults /github/workspace/artifacts/PerformanceTestResults.json
           # Note: `/github/workspace/artifacts` is the artifacts path inside the game-ci container
           coverageOptions: generateAdditionalMetrics;generateHtmlReport;generateAdditionalReports;dontClear;assemblyFilters:${{ env.assembly_filters }}
           # see: https://docs.unity3d.com/Packages/com.unity.testtools.codecoverage@1.2/manual/CoverageBatchmode.html
