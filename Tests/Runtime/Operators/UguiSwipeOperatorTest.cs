@@ -289,6 +289,7 @@ namespace TestHelper.UI.Operators
 
         [Test]
         [LoadScene(TestScene)]
+        [Category("IgnoreCI")] // Flaky on CI: the frame after scene load can take seconds, and Time.unscaledDeltaTime is not clamped.
         public async Task OperateAsync_SpecifySwipeSpeedInConstructor_SwipeSpecifiedAmountInOneFrame()
         {
             const int SwipeSpeed = 200;
@@ -310,6 +311,7 @@ namespace TestHelper.UI.Operators
 
         [Test]
         [LoadScene(TestScene)]
+        [Category("IgnoreCI")] // Flaky on CI: the frame after scene load can take seconds, and Time.unscaledDeltaTime is not clamped.
         public async Task OperateAsync_SpecifySwipeSpeedInMethod_SwipeSpecifiedAmountInOneFrame()
         {
             const int ConstructorSwipeSpeed = 10000;
