@@ -6,7 +6,7 @@
   "category": "Unity Test Framework",
   "changelogUrl": "https://github.com/nowsprinting/test-helper.ui/releases",
   "dependencies": {
-    "com.cysharp.unitask": "2.3.3",
+    "com.cysharp.unitask": "2.5.11",
     "com.nowsprinting.test-helper": "1.3.2",
     "com.nowsprinting.test-helper.random": "1.1.0",
     "com.unity.ugui": "1.0.0"
