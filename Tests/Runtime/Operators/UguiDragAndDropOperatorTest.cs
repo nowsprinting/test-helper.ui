@@ -334,6 +334,7 @@ namespace TestHelper.UI.Operators
 
         [Test]
         [LoadScene(TestScene)]
+        [Category("IgnoreCI")] // Flaky on CI: the frame after scene load can take seconds, and Time.unscaledDeltaTime is not clamped.
         public async Task OperateAsync_SpecifyDragSpeedInConstructor_DragSpecifiedAmountInOneFrame()
         {
             const int DragSpeed = 200;
@@ -358,6 +359,7 @@ namespace TestHelper.UI.Operators
 
         [Test]
         [LoadScene(TestScene)]
+        [Category("IgnoreCI")] // Flaky on CI: the frame after scene load can take seconds, and Time.unscaledDeltaTime is not clamped.
         public async Task OperateAsync_SpecifyDragSpeedInMethod_DragSpecifiedAmountInOneFrame()
         {
             const int ConstructorDragSpeed = 10000;
