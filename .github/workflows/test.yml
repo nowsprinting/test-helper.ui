@@ -166,7 +166,7 @@ jobs:
         if: ${{ matrix.octocov }}
 
       - name: Run octocov
-        uses: k1LoW/octocov-action@v1.5.0
+        uses: k1LoW/octocov-action@v1.5.2
         env:
           OCTOCOV_GOOGLE_APPLICATION_CREDENTIALS_JSON: ${{ secrets.OCTOCOV_GOOGLE_APPLICATION_CREDENTIALS_JSON }}
         if: ${{ matrix.octocov }}

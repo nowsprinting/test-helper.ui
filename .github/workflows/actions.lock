@@ -30,7 +30,7 @@ workflows:
         - 'actions/checkout@v6.0.3'
         - 'actions/upload-artifact@v7.0.1'
         - 'game-ci/unity-test-runner@v5.0.0-beta.1'
-        - 'k1low/octocov-action@v1.5.0'
+        - 'k1low/octocov-action@v1.5.2'
         - 'nowsprinting/create-unity-project-action@v4.1.1'
 dependencies:
     'actions/cache@v4.2.3':
@@ -58,9 +58,9 @@ dependencies:
         commit: 'sha1-d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e'
         owner_id: 44036562
         repo_id: 438112499
-    'actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea':
-        ref: 'v7.0.1'
-        commit: 'sha1-60a0d83039c74a4aee543508d2ffcb1c3799cdea'
+    'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3':
+        ref: 'v9.0.0'
+        commit: 'sha1-3a2844b7e9c422d3c10d287c895573f7108da1b3'
         owner_id: 44036562
         repo_id: 205262760
     'actions/setup-dotnet@v4':
@@ -105,19 +105,19 @@ dependencies:
         commit: 'sha1-f7d28f891263d875d47ef34370e9e8dd6087e1ef'
         owner_id: 66185740
         repo_id: 225025427
-    'k1low/gh-setup@e2f12d046abe942ed4e6976980e53e2388238273':
-        ref: 'v1.10.0'
-        commit: 'sha1-e2f12d046abe942ed4e6976980e53e2388238273'
+    'k1low/gh-setup@5fb38d34ea857e5a942b6fe10f1723e55055f6c0':
+        ref: 'v1.11.9'
+        commit: 'sha1-5fb38d34ea857e5a942b6fe10f1723e55055f6c0'
         owner_id: 57114
         repo_id: 600697415
-    'k1low/octocov-action@v1.5.0':
-        ref: 'v1.5.0'
-        commit: 'sha1-73d561f65d59e66899ed5c87e4621a913b5d5c20'
+    'k1low/octocov-action@v1.5.2':
+        ref: 'v1.5.2'
+        commit: 'sha1-a167dc0dee441b7ffc45e1b862ab55ec0d87f278'
         owner_id: 57114
         repo_id: 364387194
         uses:
-            - 'actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea'
-            - 'k1low/gh-setup@e2f12d046abe942ed4e6976980e53e2388238273'
+            - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
+            - 'k1low/gh-setup@5fb38d34ea857e5a942b6fe10f1723e55055f6c0'
     'mikefarah/yq@v4.40.5':
         ref: 'v4.40.5'
         commit: 'sha1-dd648994340a5d03225d97abf19c9bf1086c3f07'
