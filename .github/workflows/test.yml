@@ -65,7 +65,7 @@ jobs:
 
     steps:
       - name: Create project for test
-        uses: nowsprinting/create-unity-project-action@c086a110a56fd0600a6051e709d99e635e3f208e # v4.1.1
+        uses: nowsprinting/create-unity-project-action@v4.1.1
         with:
           project-path: .
           active-input-handler: ${{ matrix.inputHandler }}
@@ -81,14 +81,14 @@ jobs:
           # As a workaround, I have made it into an embedded package.
 
       - name: Checkout repository as embedded package
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        uses: actions/checkout@v6.0.3
         with:
           submodules: false
           lfs: false
           path: ${{ env.PACKAGE_PATH }}
 
       - name: Restore cache
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4
+        uses: actions/cache@v4.2.3
         with:
           path: ${{ env.CREATED_PROJECT_PATH }}/Library
           key: Library-${{ runner.os }}-${{ matrix.unityVersion }}-${{ hashFiles(format('{0}/package.json', env.PACKAGE_PATH)) }}
@@ -142,7 +142,7 @@ jobs:
         run: echo "secret_key=UNITY_LICENSE_$(echo ${{ matrix.unityVersion }} | cut -c 1-4)" >> "$GITHUB_ENV"
 
       - name: Run tests
-        uses: game-ci/unity-test-runner@f7d28f891263d875d47ef34370e9e8dd6087e1ef  # v5.0.0-beta.1
+        uses: game-ci/unity-test-runner@v5.0.0-beta.1
         with:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           unityVersion: ${{ matrix.unityVersion }}  # Default is `auto`
@@ -166,13 +166,13 @@ jobs:
         if: ${{ matrix.octocov }}
 
       - name: Run octocov
-        uses: k1LoW/octocov-action@73d561f65d59e66899ed5c87e4621a913b5d5c20 # v1
+        uses: k1LoW/octocov-action@v1.5.0
         env:
           OCTOCOV_GOOGLE_APPLICATION_CREDENTIALS_JSON: ${{ secrets.OCTOCOV_GOOGLE_APPLICATION_CREDENTIALS_JSON }}
         if: ${{ matrix.octocov }}
 
       - name: Upload test results
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@v7.0.1
         with:
           name: TestResults-Unity${{ matrix.unityVersion }}-${{ matrix.testMode }}-${{ matrix.inputHandler }}
           path: |
