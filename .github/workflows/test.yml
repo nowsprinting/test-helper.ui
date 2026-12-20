@@ -68,8 +68,7 @@ jobs:
         with:
           project-path: .
           active-input-handler: ${{ matrix.inputHandler }}
-          scripting-backend: 1        # IL2CPP
-          il2cpp-code-generation: 1   # Optimize for code size and build time
+          scripting-backend: 0        # Mono
           managed-stripping-level: 3  # High
 
       - name: Get package checkout path
