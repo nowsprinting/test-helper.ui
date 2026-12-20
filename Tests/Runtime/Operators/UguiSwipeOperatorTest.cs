@@ -1,6 +1,8 @@
 // Copyright (c) 2023-2026 Koji Hasegawa.
 // This software is released under the MIT License.
 
+// Test-basis: https://github.com/nowsprinting/test-helper.ui/issues/351
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -377,6 +379,23 @@ namespace TestHelper.UI.Operators
 
             var sut = new UguiSwipeOperator(swipeDistance: distance);
             await sut.OperateAsync(_scrollView, direction);
+
+            Assert.That(rectTransform.position, Is.EqualTo(expectedPosition).Using(new Vector3EqualityComparer(10.0f)));
+        }
+
+        [Test]
+        [LoadScene(TestScene)]
+        [TimeScale(0f)]
+        [Timeout(10000)] // Not the default of 3 minutes: a swipe that never arrives would hold the run until then.
+        public async Task OperateAsync_TimeScaleIsZero_Swiped()
+        {
+            var viewport = _scrollView.transform.Find("Viewport");
+            var content = viewport.Find("Content");
+            var rectTransform = content.GetComponent<RectTransform>();
+            var expectedPosition = rectTransform.position + new Vector3(0f, 100f);
+
+            var sut = new UguiSwipeOperator(swipeDistance: 100f);
+            await sut.OperateAsync(_scrollView, Vector2.up);
 
             Assert.That(rectTransform.position, Is.EqualTo(expectedPosition).Using(new Vector3EqualityComparer(10.0f)));
         }

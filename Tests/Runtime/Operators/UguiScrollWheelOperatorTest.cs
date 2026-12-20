@@ -1,6 +1,8 @@
 // Copyright (c) 2023-2025 Koji Hasegawa.
 // This software is released under the MIT License.
 
+// Test-basis: https://github.com/nowsprinting/test-helper.ui/issues/351
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -314,6 +316,23 @@ namespace TestHelper.UI.Operators
 
             var sut = new UguiScrollWheelOperator();
             await sut.OperateAsync(_scrollView, direction, distance: distance);
+
+            Assert.That(rectTransform.position, Is.EqualTo(expectedPosition).Using(Vector3EqualityComparer.Instance));
+        }
+
+        [Test]
+        [LoadScene(TestScene)]
+        [TimeScale(0f)]
+        [Timeout(10000)] // Not the default of 3 minutes: a scroll that never arrives would hold the run until then.
+        public async Task OperateAsync_TimeScaleIsZero_Scrolled()
+        {
+            var viewport = _scrollView.transform.Find("Viewport");
+            var content = viewport.Find("Content");
+            var rectTransform = content.GetComponent<RectTransform>();
+            var expectedPosition = rectTransform.position + new Vector3(0f, -100f);
+
+            var sut = new UguiScrollWheelOperator();
+            await sut.OperateAsync(_scrollView, Vector2.up, distance: 100);
 
             Assert.That(rectTransform.position, Is.EqualTo(expectedPosition).Using(Vector3EqualityComparer.Instance));
         }

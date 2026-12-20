@@ -1,6 +1,8 @@
 // Copyright (c) 2023-2026 Koji Hasegawa.
 // This software is released under the MIT License.
 
+// Test-basis: https://github.com/nowsprinting/test-helper.ui/issues/351
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -73,7 +75,8 @@ namespace TestHelper.UI.Visualizers
         public async Task TearDown()
         {
             await UniTask.WaitUntil(() => ObjectExtensions.FindObjectsByType<FadeOutBehaviour>().Length == 0)
-                .Timeout(TimeSpan.FromSeconds(_sut.IndicatorLifetime * 3)); // wait for end of life of all indicators
+                .Timeout(TimeSpan.FromSeconds(_sut.IndicatorLifetime * 3),
+                    DelayType.UnscaledDeltaTime); // Not scaled time: it never fires at Time.timeScale = 0.
         }
 
         [Test]
@@ -298,6 +301,21 @@ namespace TestHelper.UI.Visualizers
             var ripple = GameObject.Find("Ripple");
             await UniTask.WaitUntil(() => !ripple.activeInHierarchy)
                 .Timeout(TimeSpan.FromSeconds(_sut.IndicatorLifetime * 3));
+
+            Assert.That(ripple.activeInHierarchy, Is.False);
+        }
+
+        [Test]
+        [LoadScene(TestScenePath)]
+        [TimeScale(0f)]
+        public async Task ShowPointerOperationEffect_TimeScaleIsZero_IndicatorIsDeactivated()
+        {
+            _sut.ShowPointerOperationEffect(_referenceObjects[0]);
+
+            var ripple = GameObject.Find("Ripple");
+            await UniTask.WaitUntil(() => !ripple.activeInHierarchy)
+                .Timeout(TimeSpan.FromSeconds(_sut.IndicatorLifetime * 3),
+                    DelayType.UnscaledDeltaTime); // Not scaled time: it never fires at Time.timeScale = 0.
 
             Assert.That(ripple.activeInHierarchy, Is.False);
         }

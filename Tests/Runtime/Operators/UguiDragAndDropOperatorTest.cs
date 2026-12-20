@@ -1,6 +1,8 @@
 // Copyright (c) 2023-2025 Koji Hasegawa.
 // This software is released under the MIT License.
 
+// Test-basis: https://github.com/nowsprinting/test-helper.ui/issues/351
+
 using System;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
@@ -306,6 +308,22 @@ namespace TestHelper.UI.Operators
             var dragHandler = CreateSpyDragHandler();
             var dropHandler = CreateSpyDropHandler();
 
+            await UniTask.NextFrame(); // wait ready for raycaster
+
+            var sut = new UguiDragAndDropOperator();
+            await sut.OperateAsync(dragHandler.gameObject, dropHandler.transform.position);
+
+            Assert.That(dropHandler.WasDrop, Is.True);
+        }
+
+        [Test]
+        [LoadScene(TestScene)]
+        [TimeScale(0f)]
+        [Timeout(10000)] // Not the default of 3 minutes: a drag that never arrives would hold the run until then.
+        public async Task OperateAsync_TimeScaleIsZero_DropOnTarget()
+        {
+            var dragHandler = CreateSpyDragHandler();
+            var dropHandler = CreateSpyDropHandler();
             await UniTask.NextFrame(); // wait ready for raycaster
 
             var sut = new UguiDragAndDropOperator();
