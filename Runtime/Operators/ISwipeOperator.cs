@@ -21,7 +21,7 @@ namespace TestHelper.UI.Operators
         /// </summary>
         /// <param name="gameObject">Target GameObject to operate.</param>
         /// <param name="direction">Swipe direction (will be normalized).</param>
-        /// <param name="swipeSpeed">Swipe speed in units per second. If omitted, use the constructor value.</param>
+        /// <param name="swipeSpeed">Swipe speed in units per second. If omitted, use the constructor value. Ignores <c>Time.timeScale</c>.</param>
         /// <param name="raycastResult">RaycastResult from the cursor.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>Task to await.</returns>

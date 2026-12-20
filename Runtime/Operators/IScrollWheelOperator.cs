@@ -21,7 +21,7 @@ namespace TestHelper.UI.Operators
         /// <param name="gameObject">Operation target <c>GameObject</c></param>
         /// <param name="direction">The normalized direction vector for scrolling</param>
         /// <param name="distance">The distance to scroll (must be positive)</param>
-        /// <param name="scrollSpeed">Scroll speed in units per second. If omitted, use the constructor value.</param>
+        /// <param name="scrollSpeed">Scroll speed in units per second. If omitted, use the constructor value. Ignores <c>Time.timeScale</c>.</param>
         /// <param name="raycastResult">Includes the screen position of the starting operation. Passing <c>default</c> may be OK, depending on the operator implementation.</param>
         /// <param name="cancellationToken">Cancellation token for operation (e.g., click and hold)</param>
         UniTask OperateAsync(GameObject gameObject, Vector2 direction, int distance, int scrollSpeed = 0,
@@ -32,7 +32,7 @@ namespace TestHelper.UI.Operators
         /// </summary>
         /// <param name="gameObject">Operation target <c>GameObject</c></param>
         /// <param name="destination">Scroll destination screen point.</param>
-        /// <param name="scrollSpeed">Scroll speed in units per second. If omitted, use the constructor value.</param>
+        /// <param name="scrollSpeed">Scroll speed in units per second. If omitted, use the constructor value. Ignores <c>Time.timeScale</c>.</param>
         /// <param name="raycastResult">Includes the screen position of the starting operation. Passing <c>default</c> may be OK, depending on the operator implementation.</param>
         /// <param name="cancellationToken">Cancellation token for operation (e.g., click and hold)</param>
         [Obsolete("Use OperateAsync with direction and distance parameters instead.")]

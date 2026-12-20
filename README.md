@@ -239,14 +239,14 @@ For example, `UguiClickOperator` implementation will perform the click.
 The following operators are implemented as built-ins:
 
 - `UguiClickOperator`: Performs the click.
-- `UguiClickAndHoldOperator`: Performs the click and hold; hold time can be specified.
-- `UguiDoubleClickOperator`: Performs the double click; interval between clicks can be specified.
-- `UguiDragAndDropOperator`: Performs the drag and drop; drag speed and destination can be specified. If omitted, drop positions are determined in the following order:
+- `UguiClickAndHoldOperator`: Performs the click and hold; hold time can be specified. The hold time ignores `Time.timeScale`.
+- `UguiDoubleClickOperator`: Performs the double click; interval between clicks can be specified. The interval ignores `Time.timeScale`.
+- `UguiDragAndDropOperator`: Performs the drag and drop; drag speed and destination can be specified. The drag speed and the delay before drop ignore `Time.timeScale`. If omitted, drop positions are determined in the following order:
     1. Drop to the position that `GameObject` with `DropAnnotation` component if it exists. It will be random if there are multiple.
     2. Drop to the position that `GameObject` with implement `IDropHandler` component if it exists. It will be random if there are multiple.
     3. Drop to the random screen position.
-- `UguiScrollWheelOperator`: Performs the scroll; scroll speed, direction, and distance can be specified. If direction and/or distance is omitted, it will be random.
-- `UguiSwipeOperator`: Performs the swipe (including flick); swipe speed, distance, and direction can be specified. If direction is omitted, it will be random.
+- `UguiScrollWheelOperator`: Performs the scroll; scroll speed, direction, and distance can be specified. If direction and/or distance is omitted, it will be random. The scroll speed ignores `Time.timeScale`.
+- `UguiSwipeOperator`: Performs the swipe (including flick); swipe speed, distance, and direction can be specified. If direction is omitted, it will be random. The swipe speed ignores `Time.timeScale`.
 - `UguiTextInputOperator`: Inputs text into `InputField` and `TMP_InputField`; text can be specified. If omitted, it will be randomized text.
 - `UguiToggleOperator`: Toggles the `Toggle` component; target value can be specified. If omitted, it will always be flipped (same as click).
 

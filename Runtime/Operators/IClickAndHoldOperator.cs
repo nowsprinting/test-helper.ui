@@ -18,7 +18,7 @@ namespace TestHelper.UI.Operators
         /// Click and hold with hold time.
         /// </summary>
         /// <param name="gameObject">Operation target <c>GameObject</c></param>
-        /// <param name="holdMillis">Hold time in milliseconds (must be positive)</param>
+        /// <param name="holdMillis">Hold time in milliseconds (must be positive). Ignores <c>Time.timeScale</c>.</param>
         /// <param name="raycastResult">Includes the screen position of the starting operation. Passing <c>default</c> may be OK, depending on the operator implementation.</param>
         /// <param name="cancellationToken">Cancellation token for operation</param>
         UniTask OperateAsync(GameObject gameObject, int holdMillis,

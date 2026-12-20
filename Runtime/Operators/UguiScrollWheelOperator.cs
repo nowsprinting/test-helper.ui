@@ -69,7 +69,7 @@ namespace TestHelper.UI.Operators
         /// <summary>
         /// Constructor.
         /// </summary>
-        /// <param name="scrollSpeed">Scroll speed in units per second (must be positive)</param>
+        /// <param name="scrollSpeed">Scroll speed in units per second (must be positive). Ignores <c>Time.timeScale</c>.</param>
         /// <param name="getScreenPoint">Function returns the screen position of <c>GameObject</c></param>
         /// <param name="random">PRNG instance</param>
         /// <param name="logger">Logger, if omitted, use Debug.unityLogger</param>

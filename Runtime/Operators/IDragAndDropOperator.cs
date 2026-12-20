@@ -18,7 +18,7 @@ namespace TestHelper.UI.Operators
         /// </summary>
         /// <param name="gameObject">Operation target <c>GameObject</c></param>
         /// <param name="destination">Drop destination <c>GameObject</c></param>
-        /// <param name="dragSpeed">Drag speed in units per second. If omitted, use the constructor value.</param>
+        /// <param name="dragSpeed">Drag speed in units per second. If omitted, use the constructor value. Ignores <c>Time.timeScale</c>.</param>
         /// <param name="raycastResult">Includes the screen position of the starting operation. Passing <c>default</c> may be OK, depending on the operator implementation.</param>
         /// <param name="cancellationToken">Cancellation token for operation (e.g., click and hold)</param>
         UniTask OperateAsync(GameObject gameObject, GameObject destination, int dragSpeed = 0,
@@ -29,7 +29,7 @@ namespace TestHelper.UI.Operators
         /// </summary>
         /// <param name="gameObject">Operation target <c>GameObject</c></param>
         /// <param name="destination">Drop destination screen point</param>
-        /// <param name="dragSpeed">Drag speed in units per second. If omitted, use the constructor value.</param>
+        /// <param name="dragSpeed">Drag speed in units per second. If omitted, use the constructor value. Ignores <c>Time.timeScale</c>.</param>
         /// <param name="raycastResult">Includes the screen position of the starting operation. Passing <c>default</c> may be OK, depending on the operator implementation.</param>
         /// <param name="cancellationToken">Cancellation token for operation (e.g., click and hold)</param>
         UniTask OperateAsync(GameObject gameObject, Vector2 destination, int dragSpeed = 0,

@@ -37,7 +37,7 @@ namespace TestHelper.UI.Operators
         /// <summary>
         /// Constructor.
         /// </summary>
-        /// <param name="holdMillis">Hold time in milliseconds (must be positive)</param>
+        /// <param name="holdMillis">Hold time in milliseconds (must be positive). Ignores <c>Time.timeScale</c>.</param>
         /// <param name="getScreenPoint">Function returns the screen position of <c>GameObject</c></param>
         /// <param name="logger">Logger, if omitted, use Debug.unityLogger (output to console)</param>
         /// <param name="screenshotOptions">Take screenshot options set if you need</param>
