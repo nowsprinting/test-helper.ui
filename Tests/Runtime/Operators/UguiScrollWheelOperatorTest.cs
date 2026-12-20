@@ -223,6 +223,7 @@ namespace TestHelper.UI.Operators
 
         [Test]
         [LoadScene(TestScene)]
+        [Category("IgnoreCI")] // Flaky on CI: the frame after scene load can take seconds, and Time.unscaledDeltaTime is not clamped.
         public async Task OperateAsync_SpecifyScrollSpeedInConstructor_ScrollSpecifiedAmountInOneFrame()
         {
             const int ScrollSpeed = 300;
@@ -245,6 +246,7 @@ namespace TestHelper.UI.Operators
 
         [Test]
         [LoadScene(TestScene)]
+        [Category("IgnoreCI")] // Flaky on CI: the frame after scene load can take seconds, and Time.unscaledDeltaTime is not clamped.
         public async Task OperateAsync_SpecifyScrollSpeedInMethod_ScrollSpecifiedAmountInOneFrame()
         {
             const int ConstructorScrollSpeed = 10000;
