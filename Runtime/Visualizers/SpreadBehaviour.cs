@@ -22,7 +22,7 @@ namespace TestHelper.UI.Visualizers
 
         private void Update()
         {
-            var scaleIncrease = ScalePerSecond * Time.deltaTime;
+            var scaleIncrease = ScalePerSecond * Time.unscaledDeltaTime;
             _rectTransform.localScale += new Vector3(scaleIncrease, scaleIncrease, 0f);
         }
     }

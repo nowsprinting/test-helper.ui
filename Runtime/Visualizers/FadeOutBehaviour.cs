@@ -58,7 +58,7 @@ namespace TestHelper.UI.Visualizers
 
         private void Update()
         {
-            _elapsed += Time.deltaTime;
+            _elapsed += Time.unscaledDeltaTime;
             var t = Mathf.Clamp01(_elapsed / Lifetime);   // 0..1
             var accelerated = MathF.Pow(t, Acceleration); // 0..1 with acceleration
             var color = _image.color;

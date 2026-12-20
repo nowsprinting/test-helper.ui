@@ -349,7 +349,7 @@ namespace TestHelper.UI.Operators
             var task = sut.OperateAsync(dragHandler.gameObject, dropHandler.gameObject);
             await UniTask.NextFrame();
 
-            var frameSpeed = DragSpeed * Time.deltaTime;
+            var frameSpeed = DragSpeed * Time.unscaledDeltaTime;
             var expectedPositionY = beforePosition.y - frameSpeed;
             Assert.That(rectTransform.position.y, Is.EqualTo(expectedPositionY).Within(10.0f));
 
@@ -374,7 +374,7 @@ namespace TestHelper.UI.Operators
             var task = sut.OperateAsync(dragHandler.gameObject, dropHandler.gameObject, dragSpeed: MethodDragSpeed);
             await UniTask.NextFrame();
 
-            var frameSpeed = MethodDragSpeed * Time.deltaTime;
+            var frameSpeed = MethodDragSpeed * Time.unscaledDeltaTime;
             var expectedPositionY = beforePosition.y - frameSpeed;
             Assert.That(rectTransform.position.y, Is.EqualTo(expectedPositionY).Within(10.0f));
 

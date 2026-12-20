@@ -25,17 +25,22 @@ namespace TestHelper.UI.Visualizers
     public class DefaultDebugVisualizerTest
     {
         private const string TestScenePath = "../../Scenes/Canvas.unity";
-        private const float TestTimeScale = 5.0f; // Speed up time to shorten the test duration
         private const string BuiltInBasePath = "com.nowsprinting.test-helper.ui";
         private const string NotExistPath = "TestHelper.UI.Tests/not_exist";
         private static readonly string[] s_builtInPictNames = { "eye", "eye_slash", "hand_slash", "lock", "ripple" };
         private readonly List<GameObject> _referenceObjects = new List<GameObject>();
         private DefaultDebugVisualizer _sut;
 
+        private static DefaultDebugVisualizer CreateSystemUnderTest()
+        {
+            // Not the defaults: one fifth of them shortens the test duration.
+            return new DefaultDebugVisualizer { IndicatorLifetime = 0.2f, RippleIntervalMillis = 80 };
+        }
+
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
-            _sut = new DefaultDebugVisualizer();
+            _sut = CreateSystemUnderTest();
         }
 
         [OneTimeTearDown]
@@ -81,7 +86,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public async Task ShowNotReachableIndicator_Horizontal(
             [Values(GameViewResolution.FullHD, GameViewResolution.WQVGA, GameViewResolution.VGA)]
             GameViewResolution resolution)
@@ -101,7 +105,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public async Task ShowNotReachableIndicator_Vertical(
             [Values(GameViewResolution.FullHD, GameViewResolution.WQVGA, GameViewResolution.VGA)]
             GameViewResolution resolution)
@@ -121,7 +124,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public void ShowNotReachableIndicator_IndicatorIsShown()
         {
             var screenPoint = RectTransformUtility.WorldToScreenPoint(null, _referenceObjects[0].transform.position);
@@ -143,7 +145,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public void ShowNotReachableIndicator_WithBlocker_BlockerIndicatorIsShown()
         {
             var blocker = _referenceObjects[0];
@@ -157,7 +158,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public async Task ShowNotReachableIndicator_AfterLifetime_IndicatorIsDeactivated()
         {
             var screenPoint = RectTransformUtility.WorldToScreenPoint(null, _referenceObjects[0].transform.position);
@@ -171,7 +171,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public async Task ShowNotReachableIndicator_AfterLifetime_BlockIndicatorIsDeactivated()
         {
             var blocker = _referenceObjects[0];
@@ -186,7 +185,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public async Task ShowNotReachableIndicator_CalledAfterReturn_IndicatorIsReused()
         {
             var screenPoint = RectTransformUtility.WorldToScreenPoint(null, _referenceObjects[0].transform.position);
@@ -203,7 +201,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public async Task ShowNotReachableIndicator_CalledAfterReturn_BlockerIndicatorIsReused()
         {
             var blocker = _referenceObjects[0];
@@ -221,7 +218,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public void ShowNotInteractableIndicator_IndicatorIsShown()
         {
             var target = _referenceObjects[0];
@@ -234,7 +230,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public async Task ShowNotInteractableIndicator_AfterLifetime_IndicatorIsDeactivated()
         {
             var target = _referenceObjects[0];
@@ -248,7 +243,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public void ShowIgnoredIndicator_IndicatorIsShown()
         {
             var target = _referenceObjects[0];
@@ -261,7 +255,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public async Task ShowIgnoredIndicator_AfterLifetime_IndicatorIsDeactivated()
         {
             var target = _referenceObjects[0];
@@ -275,7 +268,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public async Task ShowPointerOperationEffect_IndicatorIsShown(
             [Values(GameViewResolution.FullHD, GameViewResolution.WQVGA, GameViewResolution.VGA)]
             GameViewResolution resolution)
@@ -293,7 +285,6 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public async Task ShowPointerOperationEffect_AfterLifetime_IndicatorIsDeactivated()
         {
             _sut.ShowPointerOperationEffect(_referenceObjects[0]);
@@ -323,7 +314,6 @@ namespace TestHelper.UI.Visualizers
 #if UNITY_6000_4_OR_NEWER
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         [Category("IgnoreCI")]
         public async Task ShowPointerOperationEffect_CalledAfterReturn_IndicatorIsReused()
         {
@@ -340,14 +330,13 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public async Task ShowPointerOperationEffect_Disposed_ThrowsInvalidOperationException()
         {
             // Waiting for a condition is not possible here: Dispose must land while ripples are still scheduled,
             // and a scheduled ripple has no observable state until it throws. The fixed fractions of the lifetime
             // encode that window.
 #pragma warning disable UTF4004
-            using (var sut = new DefaultDebugVisualizer())
+            using (var sut = CreateSystemUnderTest())
             {
                 sut.ShowPointerOperationEffect(_referenceObjects[0]);
                 await UniTask.Delay(TimeSpan.FromSeconds(sut.IndicatorLifetime * 0.5f)); // dispose midway
@@ -372,11 +361,10 @@ namespace TestHelper.UI.Visualizers
 
         [TestCaseSource(nameof(s_builtInPictNames))]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         [Category("Acceptance")]
         public void ShowNotReachableIndicator_BuiltInPath_ShowsSpriteCreatedFromEmbeddedData(string name)
         {
-            using (var sut = new DefaultDebugVisualizer())
+            using (var sut = CreateSystemUnderTest())
             {
                 sut.NotReachablePictPath = $"{BuiltInBasePath}/{name}";
                 sut.ShowNotReachableIndicator(Vector2.zero);
@@ -388,11 +376,10 @@ namespace TestHelper.UI.Visualizers
 
         [TestCaseSource(nameof(s_builtInPictNames))]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         [Category("Acceptance")]
         public void ShowNotInteractableIndicator_BuiltInPath_ShowsSpriteCreatedFromEmbeddedData(string name)
         {
-            using (var sut = new DefaultDebugVisualizer())
+            using (var sut = CreateSystemUnderTest())
             {
                 sut.NotInteractablePictPath = $"{BuiltInBasePath}/{name}";
                 sut.ShowNotInteractableIndicator(_referenceObjects[0]);
@@ -404,11 +391,10 @@ namespace TestHelper.UI.Visualizers
 
         [TestCaseSource(nameof(s_builtInPictNames))]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         [Category("Acceptance")]
         public void ShowIgnoredIndicator_BuiltInPath_ShowsSpriteCreatedFromEmbeddedData(string name)
         {
-            using (var sut = new DefaultDebugVisualizer())
+            using (var sut = CreateSystemUnderTest())
             {
                 sut.IgnoredPictPath = $"{BuiltInBasePath}/{name}";
                 sut.ShowIgnoredIndicator(_referenceObjects[0]);
@@ -420,11 +406,10 @@ namespace TestHelper.UI.Visualizers
 
         [TestCaseSource(nameof(s_builtInPictNames))]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         [Category("Acceptance")]
         public void ShowPointerOperationEffect_BuiltInPath_ShowsSpriteCreatedFromEmbeddedData(string name)
         {
-            using (var sut = new DefaultDebugVisualizer())
+            using (var sut = CreateSystemUnderTest())
             {
                 sut.RipplePictPath = $"{BuiltInBasePath}/{name}";
                 sut.RippleCount = 1; // a ripple scheduled after Dispose throws
@@ -443,10 +428,9 @@ namespace TestHelper.UI.Visualizers
         [TestCase("hand_slash")]
         [TestCase("lock")]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public void ShowNotReachableIndicator_BuiltInPath_ShowsSpriteKeepingTransparencyOfPng(string name)
         {
-            using (var sut = new DefaultDebugVisualizer())
+            using (var sut = CreateSystemUnderTest())
             {
                 sut.NotReachablePictPath = $"{BuiltInBasePath}/{name}";
                 sut.ShowNotReachableIndicator(Vector2.zero);
@@ -458,11 +442,11 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public void ShowNotReachableIndicator_OtherPathWithoutSpriteInResources_LogsWarning()
         {
-            using (var sut = new DefaultDebugVisualizer { NotReachablePictPath = NotExistPath })
+            using (var sut = CreateSystemUnderTest())
             {
+                sut.NotReachablePictPath = NotExistPath;
                 sut.ShowNotReachableIndicator(Vector2.zero);
             }
 
@@ -471,11 +455,11 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public void ShowNotInteractableIndicator_OtherPathWithoutSpriteInResources_LogsWarning()
         {
-            using (var sut = new DefaultDebugVisualizer { NotInteractablePictPath = NotExistPath })
+            using (var sut = CreateSystemUnderTest())
             {
+                sut.NotInteractablePictPath = NotExistPath;
                 sut.ShowNotInteractableIndicator(_referenceObjects[0]);
             }
 
@@ -484,11 +468,11 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         public void ShowIgnoredIndicator_OtherPathWithoutSpriteInResources_LogsWarning()
         {
-            using (var sut = new DefaultDebugVisualizer { IgnoredPictPath = NotExistPath })
+            using (var sut = CreateSystemUnderTest())
             {
+                sut.IgnoredPictPath = NotExistPath;
                 sut.ShowIgnoredIndicator(_referenceObjects[0]);
             }
 
@@ -497,12 +481,12 @@ namespace TestHelper.UI.Visualizers
 
         [Test]
         [LoadScene(TestScenePath)]
-        [TimeScale(TestTimeScale)]
         [Category("Acceptance")]
         public async Task Dispose_SpritesCreatedFromEmbeddedData_DestroysSpritesAndTextures()
         {
             // RippleCount is 1 because a ripple scheduled after Dispose throws.
-            var sut = new DefaultDebugVisualizer { RippleCount = 1 };
+            var sut = CreateSystemUnderTest();
+            sut.RippleCount = 1;
             sut.ShowNotReachableIndicator(Vector2.zero);
             sut.ShowNotInteractableIndicator(_referenceObjects[0]);
             sut.ShowIgnoredIndicator(_referenceObjects[0]);

@@ -301,7 +301,7 @@ namespace TestHelper.UI.Operators
             var task = sut.OperateAsync(_scrollView, Vector2.up);
             await UniTask.NextFrame();
 
-            var frameSpeed = SwipeSpeed * Time.deltaTime;
+            var frameSpeed = SwipeSpeed * Time.unscaledDeltaTime;
             var expectedPositionY = beforePosition.y - frameSpeed;
             Assert.That(rectTransform.position.y, Is.EqualTo(expectedPositionY).Within(20.0f));
 
@@ -324,7 +324,7 @@ namespace TestHelper.UI.Operators
             var task = sut.OperateAsync(_scrollView, Vector2.up, MethodSwipeSpeed);
             await UniTask.NextFrame();
 
-            var frameSpeed = MethodSwipeSpeed * Time.deltaTime;
+            var frameSpeed = MethodSwipeSpeed * Time.unscaledDeltaTime;
             var expectedPositionY = beforePosition.y - frameSpeed;
             Assert.That(rectTransform.position.y, Is.EqualTo(expectedPositionY).Within(20.0f));
 
@@ -349,7 +349,7 @@ namespace TestHelper.UI.Operators
                 var task = sut.OperateAsync(_scrollView, Vector2.up, cancellationToken: cancellationToken);
                 await UniTask.NextFrame(cancellationToken);
 
-                var frameSpeed = SwipeSpeed * Time.deltaTime;
+                var frameSpeed = SwipeSpeed * Time.unscaledDeltaTime;
                 var expectedPositionY = beforePosition.y - frameSpeed;
 
                 cancellationTokenSource.Cancel();

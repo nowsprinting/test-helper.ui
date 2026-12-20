@@ -257,7 +257,7 @@ namespace TestHelper.UI.Operators
 
             while (remainingDistance > 0 && !cancellationToken.IsCancellationRequested)
             {
-                var frameSpeed = scrollSpeed * Time.deltaTime;
+                var frameSpeed = scrollSpeed * Time.unscaledDeltaTime;
                 var scrollDelta = direction * MathF.Min(frameSpeed, remainingDistance);
                 pointerEventData.scrollDelta = scrollDelta;
 

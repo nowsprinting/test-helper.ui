@@ -128,7 +128,7 @@ namespace TestHelper.UI.Operators.Utils
                 var currentPosition = _eventData.position;
                 var direction = (destination - currentPosition).normalized;
                 var distance = Vector2.Distance(currentPosition, destination);
-                var frameSpeed = speed * Time.deltaTime;
+                var frameSpeed = speed * Time.unscaledDeltaTime;
                 if (distance < frameSpeed)
                 {
                     _eventData.position = destination;
