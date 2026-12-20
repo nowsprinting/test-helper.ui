@@ -1,4 +1,4 @@
-// Copyright (c) 2023-2025 Koji Hasegawa.
+// Copyright (c) 2023-2026 Koji Hasegawa.
 // This software is released under the MIT License.
 
 using UnityEngine;
@@ -20,13 +20,12 @@ namespace TestHelper.UI.Samples.UguiDemo
         internal Image ParentImage { private get; set; }
         private Image _background;
         private float _scaleFactor;
+        private float _elapsed;
 
         private static EventPopup s_lastPopup;
 
         private void Start()
         {
-            Destroy(gameObject, Lifetime);
-
             var canvas = GetComponentInParent<Canvas>();
             _scaleFactor = canvas ? canvas.scaleFactor : 1.0f;
 
@@ -68,13 +67,21 @@ namespace TestHelper.UI.Samples.UguiDemo
 
         private void Update()
         {
+            // Not Destroy(gameObject, Lifetime): its delay runs on scaled time, so the popup would stay while Time.timeScale is 0.
+            _elapsed += Time.unscaledDeltaTime;
+            if (_elapsed >= Lifetime)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             if (this == s_lastPopup)
             {
-                transform.Translate(Vector3.up * (Time.deltaTime * Speed * _scaleFactor));
+                transform.Translate(Vector3.up * (Time.unscaledDeltaTime * Speed * _scaleFactor));
             }
 
             var color = _background.color;
-            color.a -= Time.deltaTime / Lifetime;
+            color.a -= Time.unscaledDeltaTime / Lifetime;
             _background.color = color;
         }
     }

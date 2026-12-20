@@ -1,4 +1,4 @@
-// Copyright (c) 2023-2025 Koji Hasegawa.
+// Copyright (c) 2023-2026 Koji Hasegawa.
 // This software is released under the MIT License.
 
 using System;
@@ -128,7 +128,7 @@ namespace TestHelper.UI.Operators.Utils
                 var currentPosition = _eventData.position;
                 var direction = (destination - currentPosition).normalized;
                 var distance = Vector2.Distance(currentPosition, destination);
-                var frameSpeed = speed * Time.deltaTime;
+                var frameSpeed = speed * Time.unscaledDeltaTime;
                 if (distance < frameSpeed)
                 {
                     _eventData.position = destination;

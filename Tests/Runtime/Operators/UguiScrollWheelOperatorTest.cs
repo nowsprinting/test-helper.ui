@@ -1,5 +1,7 @@
-// Copyright (c) 2023-2025 Koji Hasegawa.
+// Copyright (c) 2023-2026 Koji Hasegawa.
 // This software is released under the MIT License.
+
+// Test-basis: https://github.com/nowsprinting/test-helper.ui/issues/351
 
 using System;
 using System.Collections.Generic;
@@ -234,7 +236,7 @@ namespace TestHelper.UI.Operators
             var task = sut.OperateAsync(_scrollView, Vector2.up, distance: 300);
             await UniTask.NextFrame();
 
-            var frameSpeed = ScrollSpeed * Time.deltaTime;
+            var frameSpeed = ScrollSpeed * Time.unscaledDeltaTime;
             var expectedPositionY = beforePosition.y - frameSpeed;
             Assert.That(rectTransform.position.y, Is.EqualTo(expectedPositionY).Within(10.0f));
 
@@ -257,7 +259,7 @@ namespace TestHelper.UI.Operators
             var task = sut.OperateAsync(_scrollView, Vector2.up, distance: 300, scrollSpeed: MethodScrollSpeed);
             await UniTask.NextFrame();
 
-            var frameSpeed = MethodScrollSpeed * Time.deltaTime;
+            var frameSpeed = MethodScrollSpeed * Time.unscaledDeltaTime;
             var expectedPositionY = beforePosition.y - frameSpeed;
             Assert.That(rectTransform.position.y, Is.EqualTo(expectedPositionY).Within(10.0f));
 
@@ -283,7 +285,7 @@ namespace TestHelper.UI.Operators
                     cancellationToken: cancellationToken);
                 await UniTask.NextFrame(cancellationToken);
 
-                var frameSpeed = ScrollSpeed * Time.deltaTime;
+                var frameSpeed = ScrollSpeed * Time.unscaledDeltaTime;
                 var expectedPositionY = beforePosition.y - frameSpeed;
 
                 cancellationTokenSource.Cancel();
@@ -314,6 +316,23 @@ namespace TestHelper.UI.Operators
 
             var sut = new UguiScrollWheelOperator();
             await sut.OperateAsync(_scrollView, direction, distance: distance);
+
+            Assert.That(rectTransform.position, Is.EqualTo(expectedPosition).Using(Vector3EqualityComparer.Instance));
+        }
+
+        [Test]
+        [LoadScene(TestScene)]
+        [TimeScale(0f)]
+        [Timeout(10000)] // Not the default of 3 minutes: a scroll that never arrives would hold the run until then.
+        public async Task OperateAsync_TimeScaleIsZero_Scrolled()
+        {
+            var viewport = _scrollView.transform.Find("Viewport");
+            var content = viewport.Find("Content");
+            var rectTransform = content.GetComponent<RectTransform>();
+            var expectedPosition = rectTransform.position + new Vector3(0f, -100f);
+
+            var sut = new UguiScrollWheelOperator();
+            await sut.OperateAsync(_scrollView, Vector2.up, distance: 100);
 
             Assert.That(rectTransform.position, Is.EqualTo(expectedPosition).Using(Vector3EqualityComparer.Instance));
         }

@@ -204,7 +204,7 @@ namespace TestHelper.UI.Visualizers
                 var interval = RippleIntervalMillis * i;
                 if (interval > 0)
                 {
-                    await UniTask.Delay(interval, ignoreTimeScale: Time.timeScale == 0f);
+                    await UniTask.Delay(interval, ignoreTimeScale: true);
                 }
 
                 var elapsedMillis = Math.Max(interval - RippleIntervalMillis * 0.5f, 0);

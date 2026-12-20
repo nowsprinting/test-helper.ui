@@ -1,5 +1,7 @@
-// Copyright (c) 2023-2025 Koji Hasegawa.
+// Copyright (c) 2023-2026 Koji Hasegawa.
 // This software is released under the MIT License.
+
+// Test-basis: https://github.com/nowsprinting/test-helper.ui/issues/351
 
 using System;
 using System.Threading.Tasks;
@@ -316,6 +318,22 @@ namespace TestHelper.UI.Operators
 
         [Test]
         [LoadScene(TestScene)]
+        [TimeScale(0f)]
+        [Timeout(10000)] // Not the default of 3 minutes: a drag that never arrives would hold the run until then.
+        public async Task OperateAsync_TimeScaleIsZero_DropOnTarget()
+        {
+            var dragHandler = CreateSpyDragHandler();
+            var dropHandler = CreateSpyDropHandler();
+            await UniTask.NextFrame(); // wait ready for raycaster
+
+            var sut = new UguiDragAndDropOperator();
+            await sut.OperateAsync(dragHandler.gameObject, dropHandler.transform.position);
+
+            Assert.That(dropHandler.WasDrop, Is.True);
+        }
+
+        [Test]
+        [LoadScene(TestScene)]
         public async Task OperateAsync_SpecifyDragSpeedInConstructor_DragSpecifiedAmountInOneFrame()
         {
             const int DragSpeed = 200;
@@ -331,7 +349,7 @@ namespace TestHelper.UI.Operators
             var task = sut.OperateAsync(dragHandler.gameObject, dropHandler.gameObject);
             await UniTask.NextFrame();
 
-            var frameSpeed = DragSpeed * Time.deltaTime;
+            var frameSpeed = DragSpeed * Time.unscaledDeltaTime;
             var expectedPositionY = beforePosition.y - frameSpeed;
             Assert.That(rectTransform.position.y, Is.EqualTo(expectedPositionY).Within(10.0f));
 
@@ -356,7 +374,7 @@ namespace TestHelper.UI.Operators
             var task = sut.OperateAsync(dragHandler.gameObject, dropHandler.gameObject, dragSpeed: MethodDragSpeed);
             await UniTask.NextFrame();
 
-            var frameSpeed = MethodDragSpeed * Time.deltaTime;
+            var frameSpeed = MethodDragSpeed * Time.unscaledDeltaTime;
             var expectedPositionY = beforePosition.y - frameSpeed;
             Assert.That(rectTransform.position.y, Is.EqualTo(expectedPositionY).Within(10.0f));
 

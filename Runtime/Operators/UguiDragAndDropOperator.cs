@@ -74,8 +74,8 @@ namespace TestHelper.UI.Operators
         /// <summary>
         /// Constructor.
         /// </summary>
-        /// <param name="dragSpeed">Drag speed in units per second (must be positive).</param>
-        /// <param name="delayBeforeDrop">Delay in seconds after dragging is complete and before dropping. You can also use it to keep an On-screen stick in place.</param>
+        /// <param name="dragSpeed">Drag speed in units per second (must be positive). Ignores <c>Time.timeScale</c>.</param>
+        /// <param name="delayBeforeDrop">Delay in seconds after dragging is complete and before dropping. You can also use it to keep an On-screen stick in place. Ignores <c>Time.timeScale</c>.</param>
         /// <param name="random">PRNG instance.</param>
         /// <param name="getScreenPoint">Function returns the screen position of <c>GameObject</c></param>
         /// <param name="reachableStrategy">Strategy to examine whether <c>GameObject</c> is reachable from the user. Used to determine drop position.</param>
